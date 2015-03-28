@@ -101,7 +101,40 @@ void target()
 
     TargetObject object;
 
-    target->server()->registerCallback("remoteCall", new RPC::ServerCall<bool(int)>(
-        &object, &TargetObject::remoteCall));
+    target->server()->registerCallback("remoteCall",
+        new RPC::ServerCall<bool(int)>(
+            &object, &TargetObject::remoteCall));
 }
+```
+
+# Qt Usage
+
+You need to mix in the `sandboxed::Platform` event loop in Qt main thread event loop to send/receive remote procedure calls.
+
+The simplest way to accomplish this is to create a `QTimer` and peek for events in each timer tick.
+
+```c++
+#include <QObject>
+#include <QTimer>
+#include <QApplication>
+
+#include <sandboxed/platform.h>
+#include <sandboxed/broker.h>
+
+class SandboxedEventLoop : public QObject {
+    Q_OBJECT
+public:
+    SandboxedEventLoop() {
+        QObject::connect(&timer_, SIGNAL(timeout()), this, SLOT(processEvents()));
+        timer_.start(10);
+    }
+
+public slots:
+    void processEvents() {
+        sandboxed::Platform::instance()->peekEvents();
+    }
+
+private:
+    QTimer timer_;
+};
 ```
