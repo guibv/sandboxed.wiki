@@ -125,7 +125,8 @@ class SandboxedEventLoop : public QObject {
     Q_OBJECT
 public:
     SandboxedEventLoop() {
-        QObject::connect(&timer_, SIGNAL(timeout()), this, SLOT(processEvents()));
+        QObject::connect(&timer_, SIGNAL(timeout()),
+            this, SLOT(processEvents()));
         timer_.start(10);
     }
 
